@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>اختبار التاريخ: كفاح المغرب</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap');
+        body { font-family: 'Tajawal', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="bg-white rounded-xl shadow-lg w-full max-w-2xl overflow-hidden">
+        <!-- Header -->
+        <div class="bg-red-700 p-6 text-white text-center relative">
+            <h1 class="text-3xl font-bold mb-2">مسابقة التاريخ 🇲🇦</h1>
+            <p class="text-red-100">الكفاح من أجل الاستقلال والوحدة الترابية</p>
+            <div class="absolute top-4 left-4 bg-white text-red-700 px-3 py-1 rounded-full font-bold">
+                النقاط: <span id="score">0</span>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="p-8">
+            <div id="question-box">
+                <h2 id="question-text" class="text-xl font-bold text-gray-800 mb-6 leading-relaxed"></h2>
+                <div id="options" class="space-y-3">
+                    <!-- Options buttons will be injected here -->
+                </div>
+            </div>
+            
+            <div id="result-box" class="hidden text-center">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="text-2xl font-bold mb-2">انتهت المسابقة!</h2>
+                <p class="text-lg text-gray-600 mb-6">نتيجتك النهائية هي: <span id="final-score" class="font-bold text-red-600"></span> من 5</p>
+                <button onclick="location.reload()" class="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition">إعادة المحاولة</button>
+            </div>
+        </div>
+
+        <!-- Feedback -->
+        <div id="feedback" class="hidden bg-gray-50 p-4 border-t text-center">
+            <p id="feedback-text" class="font-bold mb-2"></p>
+            <button onclick="nextQuestion()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700">السؤال التالي ←</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "في أي سنة تم تقديم وثيقة المطالبة بالاستقلال؟",
+                options: ["1944", "1953", "1956", "1930"],
+                correct: 0,
+                info: "صحيح! تم تقديم الوثيقة في 11 يناير 1944."
+            },
+            {
+                q: "من هو بطل معركة أنوال الخالدة؟",
+                options: ["موحا أوحمو الزياني", "أحمد الهيبة", "محمد بن عبد الكريم الخطابي", "عسو أوبسلام"],
+                correct: 2,
+                info: "أحسنت! محمد بن عبد الكريم الخطابي قاد المقاومة في الريف وانتصر في أنوال 1921."
+            },
+            {
+                q: "ما هو الحدث الذي أدى إلى اندلاع ثورة الملك والشعب؟",
+                options: ["الظهير البربري", "زيارة السلطان لطنجة", "نفي السلطان محمد الخامس", "المسيرة الخضراء"],
+                correct: 2,
+                info: "ممتاز! نفي السلطان في 20 غشت 1953 هو الشرارة التي أشعلت الثورة."
+            },
+            {
+                q: "متى تم تنظيم المسيرة الخضراء المظفرة؟",
+                options: ["1969", "1975", "1979", "1958"],
+                correct: 1,
+                info: "صحيح! انطلقت المسيرة الخضراء في 6 نونبر 1975 لاسترجاع الساقية الحمراء."
+            },
+            {
+                q: "آخر منطقة تم استرجاعها في مراحل استكمال الوحدة الترابية هي:",
+                options: ["سيدي إفني", "طنجة", "وادي الذهب", "طرفاية"],
+                correct: 2,
+                info: "بالضبط! تم استرجاع إقليم وادي الذهب سنة 1979."
+            }
+        ];
+
+        let current = 0;
+        let score = 0;
+
+        function loadQuestion() {
+            document.getElementById('feedback').classList.add('hidden');
+            const q = questions[current];
+            document.getElementById('question-text').innerText = q.q;
+            const optsDiv = document.getElementById('options');
+            optsDiv.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-right p-4 rounded-lg border-2 border-gray-200 hover:border-red-500 hover:bg-red-50 transition font-medium text-lg";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx, btn) {
+            const btns = document.querySelectorAll('#options button');
+            btns.forEach(b => b.disabled = true);
+            
+            if(idx === questions[current].correct) {
+                btn.className = "w-full text-right p-4 rounded-lg bg-green-100 border-2 border-green-500 text-green-700 font-bold";
+                score++;
+                document.getElementById('score').innerText = score;
+                document.getElementById('feedback-text').innerText = "✅ " + questions[current].info;
+                document.getElementById('feedback-text').className = "text-green-700 font-bold mb-2";
+            } else {
+                btn.className = "w-full text-right p-4 rounded-lg bg-red-100 border-2 border-red-500 text-red-700";
+                btns[questions[current].correct].className = "w-full text-right p-4 rounded-lg bg-green-100 border-2 border-green-500 text-green-700";
+                document.getElementById('feedback-text').innerText = "❌ الجواب الصحيح هو: " + questions[current].options[questions[current].correct];
+                document.getElementById('feedback-text').className = "text-red-700 font-bold mb-2";
+            }
+            document.getElementById('feedback').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            current++;
+            if(current < questions.length) {
+                loadQuestion();
+            } else {
+                document.getElementById('question-box').classList.add('hidden');
+                document.getElementById('feedback').classList.add('hidden');
+                document.getElementById('result-box').classList.remove('hidden');
+                document.getElementById('final-score').innerText = score;
+            }
+        }
+
+        loadQuestion();
+    </script>
+</body>
+</html>
